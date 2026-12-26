@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="Фишинг-детектив — интерактивная мини-игра с геймификацией. Научись отличать фишинговые сообщения от настоящих." />
+  <title>Фишинг-детектив — мини-игра</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app" id="app">
+
+    <!-- ===== ШАПКА ===== -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-emoji" aria-hidden="true">🛡️</span>
+        <div class="brand-text">
+          <strong>Фишинг-детектив</strong>
+          <small>мини-игра · учебный кейс</small>
+        </div>
+      </div>
+      <button class="icon-btn" id="btn-mute" type="button" aria-label="Включить/выключить звук" title="Звук">🔊</button>
+    </header>
+
+    <!-- ===== СТАРТ ===== -->
+    <section class="screen screen-start" id="screen-start">
+      <div class="hero">
+        <div class="hero-badge">🎯 Прикладная задача</div>
+        <h1>Проверь сообщение:<br />фишинг или нет?</h1>
+        <p class="hero-sub">
+          Научись за 2 минуты отличать мошеннические сообщения от настоящих.
+          Тебе покажут 24 сообщения на 4 уровнях — реши, где ловушка.
+        </p>
+      </div>
+
+      <div class="card about-card">
+        <h2>Для кого и зачем</h2>
+        <p>
+          <strong>Задача:</strong> обучение безопасному поведению — распознавание фишинга
+          в SMS, почте и мессенджерах.
+        </p>
+        <p>
+          <strong>Пользователь:</strong> любой, кто получает сообщения на телефон,
+          особенно 30+ и те, кто помогает родителям.
+        </p>
+        <p class="muted">Все названия в игре вымышлены. Это учебный кейс, не связанный с реальными банками.</p>
+      </div>
+
+      <div class="card">
+        <h2>Как играть</h2>
+        <ol class="howto">
+          <li>Прочитай сообщение на карточке.</li>
+          <li>Нажми <strong>«🚩 Фишинг»</strong> или <strong>«✅ Настоящее»</strong>.</li>
+          <li>Успей за время — за скорость дают бонусы.</li>
+          <li>Собирай серию, бейджи и очки. После каждого ответа — разбор, почему так.</li>
+        </ol>
+        <p class="hint">Клавиши: <kbd>F</kbd> — фишинг, <kbd>R</kbd> — настоящее</p>
+      </div>
+
+      <div class="card">
+        <h2>Механики геймификации</h2>
+        <ul class="chips">
+          <li>⭐ Очки и бонусы за скорость</li>
+          <li>🔥 Стрики (серии)</li>
+          <li>📈 4 уровня и прогресс-бар</li>
+          <li>🏅 Бейджи и достижения</li>
+          <li>🎯 Миссии</li>
+          <li>⏱️ Таймер</li>
+          <li>💡 Подсказки</li>
+          <li>⭐ Звёзды и топ-5</li>
+        </ul>
+        <div class="missions" id="missions-start">
+          <h3>Миссии</h3>
+          <ul id="mission-list-start"></ul>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>🏆 Топ-5 результатов</h2>
+        <ol class="top-list" id="top-list-start"></ol>
+        <p class="muted" id="top-empty-start">Пока пусто — сыграй и стань первым!</p>
+      </div>
+
+      <button class="btn btn-primary btn-big" id="btn-start" type="button">▶ Начать игру</button>
+      <p class="best-line" id="best-line"></p>
+      <p class="disclaimer">Учебный кейс. Все названия вымышлены. Не вводи реальные пароли и коды в играх.</p>
+    </section>
+
+    <!-- ===== ИГРА ===== -->
+    <section class="screen screen-game hidden" id="screen-game">
+      <div class="hud">
+        <div class="hud-item">
+          <span class="hud-label">Очки</span>
+          <strong id="hud-score">0</strong>
+        </div>
+        <div class="hud-item">
+          <span class="hud-label">Серия</span>
+          <strong id="hud-streak">🔥 0</strong>
+        </div>
+        <div class="hud-item">
+          <span class="hud-label">Уровень</span>
+          <strong id="hud-level">1</strong>
+        </div>
+        <div class="hud-item">
+          <span class="hud-label">Вопрос</span>
+          <strong id="hud-count">1/24</strong>
+        </div>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-bar" role="progressbar" aria-label="Прогресс игры">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+        <div class="progress-text" id="progress-text">Прогресс: 0%</div>
+      </div>
+
+      <div class="timer-wrap">
+        <div class="timer-bar">
+          <div class="timer-fill" id="timer-fill"></div>
+        </div>
+        <div class="timer-text" id="timer-text">⏱ 20 сек</div>
+      </div>
+
+      <div class="msg-card" id="msg-card">
+        <div class="msg-head">
+          <span class="msg-avatar" id="msg-avatar">💬</span>
+          <div class="msg-meta">
+            <strong id="msg-sender">Отправитель</strong>
+            <small id="msg-channel">SMS · только что</small>
+          </div>
+          <span class="msg-level" id="msg-level">Ур. 1</span>
+        </div>
+        <p class="msg-text" id="msg-text">Текст сообщения…</p>
+        <p class="msg-hint hidden" id="msg-hint"></p>
+      </div>
+
+      <button class="btn btn-hint" id="btn-hint" type="button">💡 Подсказка (−30 очков)</button>
+
+      <div class="actions">
+        <button class="btn btn-phishing" id="btn-phishing" type="button">
+          <span class="btn-emoji">🚩</span>
+          <span>Фишинг</span>
+          <small>мошенничество</small>
+        </button>
+        <button class="btn btn-real" id="btn-real" type="button">
+          <span class="btn-emoji">✅</span>
+          <span>Настоящее</span>
+          <small>можно доверять</small>
+        </button>
+      </div>
+      <p class="hint center">Клавиши: <kbd>F</kbd> — фишинг · <kbd>R</kbd> — настоящее</p>
+    </section>
+
+    <!-- ===== ФИНАЛ ===== -->
+    <section class="screen screen-final hidden" id="screen-final">
+      <div class="final-hero">
+        <div class="trophy" id="final-trophy">🏆</div>
+        <div class="stars" id="final-stars">⭐⭐⭐</div>
+        <h1 id="final-title">Фишинг-детектив!</h1>
+        <p id="final-verdict">Ты отлично справился.</p>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat"><span>⭐ Очки</span><strong id="st-score">0</strong></div>
+        <div class="stat"><span>✅ Правильно</span><strong id="st-correct">0/24</strong></div>
+        <div class="stat"><span>🎯 Точность</span><strong id="st-acc">0%</strong></div>
+        <div class="stat"><span>🔥 Лучшая серия</span><strong id="st-streak">0</strong></div>
+        <div class="stat"><span>🏅 Бейджей</span><strong id="st-badges">0</strong></div>
+        <div class="stat"><span>🏆 Рекорд</span><strong id="st-best">0</strong></div>
+      </div>
+
+      <div class="card">
+        <h2>Твои бейджи</h2>
+        <div class="badges-row" id="badges-row"></div>
+        <p class="muted" id="badges-empty">Пока пусто — сыграй ещё раз и собери все!</p>
+      </div>
+
+      <div class="card">
+        <h2>Миссии</h2>
+        <ul class="missions-final" id="mission-list-final"></ul>
+      </div>
+
+      <div class="card">
+        <h2>🏆 Топ-5 результатов</h2>
+        <ol class="top-list" id="top-list-final"></ol>
+        <p class="muted" id="top-empty-final">Пока пусто — сыграй и стань первым!</p>
+      </div>
+
+      <div class="card tip-card">
+        <h2>Главное правило</h2>
+        <p>
+          Подозрительно, если: <strong>срочно</strong>, есть <strong>странная ссылка</strong>,
+          просят <strong>код/пароль</strong> или <strong>«никому не говори»</strong>.
+          Спокойно открой официальное приложение сам — без ссылок из сообщения.
+        </p>
+      </div>
+
+      <div class="final-actions">
+        <button class="btn btn-primary btn-big" id="btn-again" type="button">↻ Играть ещё</button>
+        <button class="btn btn-secondary" id="btn-review" type="button">🔍 Разбор ошибок</button>
+        <button class="btn btn-secondary" id="btn-share" type="button">📤 Поделиться результатом</button>
+        <button class="btn btn-ghost" id="btn-home" type="button">На стартовый экран</button>
+      </div>
+      <p class="disclaimer">Учебный кейс. Все названия вымышлены.</p>
+    </section>
+
+    <!-- ===== РАЗБОР ОШИБОК ===== -->
+    <section class="screen screen-review hidden" id="screen-review">
+      <h1 class="review-title">🔍 Разбор</h1>
+      <p class="muted">Здесь все сообщения, где ты ошибся, с объяснением.</p>
+      <div id="review-list"></div>
+      <button class="btn btn-primary btn-big" id="btn-review-back" type="button">← К результату</button>
+    </section>
+
+  </div>
+
+  <!-- ===== ОБРАТНАЯ СВЯЗЬ (фидбэк) ===== -->
+  <div class="overlay hidden" id="overlay-feedback" role="dialog" aria-modal="true" aria-labelledby="fb-title">
+    <div class="sheet" id="feedback-sheet">
+      <div class="fb-icon" id="fb-icon">✅</div>
+      <h2 id="fb-title">Правильно!</h2>
+      <p class="fb-score" id="fb-score">+100 очков</p>
+      <p class="fb-text" id="fb-text">Объяснение…</p>
+      <div class="fb-flags" id="fb-flags"></div>
+      <button class="btn btn-primary btn-big" id="btn-next" type="button">Дальше →</button>
+    </div>
+  </div>
+
+  <!-- ===== ТОСТ БЕЙДЖА ===== -->
+  <div class="toast hidden" id="toast" role="status" aria-live="polite">
+    <span id="toast-emoji">🏅</span>
+    <div>
+      <strong id="toast-title">Новый бейдж!</strong>
+      <small id="toast-text">Название</small>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
